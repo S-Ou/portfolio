@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import StyledComponentsRegistry from "@/lib/registry";
 import { ThemeProvider } from "@/lib/themeContext";
 import { getSite } from "@/lib/site";
 import { getMetadata } from "@/lib/metadata";
+import { UMAMI_SCRIPT_SRC, getUmamiWebsiteId } from "@/lib/umami";
 import { ThemeSyncedToaster } from "@/components/themeSyncedToaster";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,15 +25,24 @@ const themeInitScript = `
   })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const umamiWebsiteId = await getUmamiWebsiteId();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {umamiWebsiteId ? (
+          <Script
+            src={UMAMI_SCRIPT_SRC}
+            data-website-id={umamiWebsiteId}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </head>
       <body>
         <StyledComponentsRegistry>
